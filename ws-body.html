@@ -1,0 +1,61 @@
+<div class="sbw">
+  <div class="sbw-mn">MINTA – teszt workspace · a link a teszt szerződés-mappára mutat</div>
+  <h2>Aláírt szerződés + értékelés ✍️⭐</h2>
+  <a class="sbw-back" href="https://nemetorszagibiztositas.hu/workspace/">← Vissza a workspace oldalra</a>
+  <form class="sbw-card" id="sbw-form" novalidate>
+    <div class="sbw-grid">
+      <div class="sbw-sec">👤 Ügyfél</div>
+      <div class="sbw-full"><label for="sbw-b">Ki küldi? (ügyintéző) *</label>
+        <select id="sbw-b"><option value="">– Válassz –</option><option>Kevin</option><option>Adrienn</option><option>Dorina</option><option>Csilla</option><option>Alexandra</option><option>Krisztina</option><option>Magyar Call center</option><option>Más ügynök</option></select></div>
+      <div class="sbw-full"><label for="sbw-n">Ügyfél neve *</label><input type="text" id="sbw-n" autocomplete="off"></div>
+      <div><label for="sbw-t">Telefonszám (WhatsApp)</label><input type="tel" id="sbw-t" placeholder="+49 … / +36 …" autocomplete="off"><small>A link automatikusan WhatsAppon is megy.</small></div>
+      <div><label for="sbw-e">E-mail cím</label><input type="email" id="sbw-e" autocomplete="off"><small>Telefon VAGY e-mail kell.</small></div>
+      <div class="sbw-sec">🛡️ Szerződés</div>
+      <div><label for="sbw-kt">Biztosítás *</label><select id="sbw-kt"><option>Autóbiztosítás</option><option>Jogvédelem</option><option>Felelősségbiztosítás</option><option>Lakás- és felelősségbiztosítás</option><option>Lakásbiztosítás</option><option>Házbiztosítás</option><option>Vállalkozói felelősségbiztosítás</option><option>Balesetbiztosítás</option><option>Életbiztosítás</option><option>Munkaképtelenségi biztosítás</option><option>Fogbiztosítás</option><option>Altersvorsorgedepot</option><option value="x">Egyéb (írd be)</option></select></div>
+      <div id="sbw-ktx-w" hidden><label for="sbw-ktx">Biztosítás megnevezése *</label><input type="text" id="sbw-ktx" autocomplete="off"></div>
+      <div class="sbw-full"><label class="sbw-ck"><input type="checkbox" id="sbw-v">⚠️ ERGO védnöki levél is kötve (külön szerződés – figyelmeztetés megjelenik)</label></div>
+      <div class="sbw-sec">📄 Dokumentumok (PDF, max. 4)</div>
+      <div class="sbw-full sbw-docs"></div>
+    </div>
+    <div class="sbw-info">📤 <b>Küldés:</b> WhatsApp + e-mail egy linkkel a szerződés-mappához (letöltés + Google/Facebook értékelés kérése). Nachfass nincs.</div>
+    <div class="sbw-err" id="sbw-err"></div>
+    <div class="sbw-center"><button type="submit" class="sbw-btn" id="sbw-go">📤 Küldés (WhatsApp + e-mail)</button><button type="button" class="sbw-btn sbw-alt" id="sbw-lm">🔗 Csak link (nem küld semmit)</button></div>
+    <div class="sbw-out" id="sbw-out"><h3 id="sbw-h">✅</h3><p class="sbw-who" id="sbw-who"></p><input type="text" id="sbw-link" readonly>
+      <div class="sbw-acts"><button type="button" class="sbw-btn sbw-alt" id="sbw-copy">Link másolása</button><a class="sbw-btn sbw-alt" id="sbw-open" href="#" target="_blank" rel="noopener">Megnyitás</a></div></div>
+  </form>
+</div>
+<script>
+(function(){
+  var BASE='https://nemetorszagibiztositas.hu/szerzodes-mappa-minta-q3m8/';
+  var UP='https://nemetbiztositas.app.n8n.cloud/webhook/sport-ws-upload',HOOK='https://nemetbiztositas.app.n8n.cloud/webhook/ertekeles-ws-mail';
+  var UPK='SPORT-7391',KEY='sbwBearbeiter',MAXF=5*1024*1024,GO='📤 Küldés (WhatsApp + e-mail)',LM='🔗 Csak link (nem küld semmit)';
+  function el(i){return document.getElementById(i);}
+  function val(i){var e=el(i);return e?(e.value||'').replace(/\s+/g,' ').trim():'';}
+  function fail(m){var e=el('sbw-err');e.textContent=m;e.style.display='block';el('sbw-out').style.display='none';}
+  function busy(on,lm){el('sbw-go').disabled=on;el('sbw-lm').disabled=on;if(on){(lm?el('sbw-lm'):el('sbw-go')).textContent='Folyamatban…';}else{el('sbw-go').textContent=GO;el('sbw-lm').textContent=LM;}}
+  function telOk(t){var d=t.replace(/[^0-9+]/g,'');if(/^00/.test(d))d='+'+d.slice(2);else if(/^0/.test(d))d='+49'+d.slice(1);else if(d&&d.charAt(0)!=='+')d='+'+d;return /^\+[1-9][0-9]{8,14}$/.test(d)?d:'';}
+  function mailOk(m){return /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(m);}
+  function post(u,data){return fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}).then(function(r){return r.json().then(function(j){return {s:r.status,j:j||{}};},function(){return {s:r.status,j:{}};});});}
+  function up1(file){return new Promise(function(res,rej){var r=new FileReader();r.onerror=function(){rej('A fájl beolvasása nem sikerült.');};r.onload=function(){post(UP,{code:UPK,filename:file.name,pdf:String(r.result)}).then(function(o){if(o.j&&o.j.ok&&o.j.id)res(o.j.id);else rej('A feltöltés nem sikerült ('+file.name+').');}).catch(function(){rej('A feltöltés nem sikerült (nincs kapcsolat).');});};r.readAsDataURL(file);});}
+  function run(lm){
+    var kt=val('sbw-kt');if(kt==='x')kt=val('sbw-ktx');
+    var d={b:val('sbw-b'),n:val('sbw-n'),t:val('sbw-t'),m:val('sbw-e'),kt:kt,v:el('sbw-v').checked?'1':''};
+    if(!d.b||!d.n||!d.kt){fail('Az ügyintéző, a név és a biztosítás megadása kötelező.');return;}
+    if(d.m&&!mailOk(d.m)){fail('Hibás e-mail cím.');return;}
+    if(!lm&&!mailOk(d.m)&&!telOk(d.t)){fail('A küldéshez érvényes telefonszám vagy e-mail cím kell – vagy használd a „Csak link” gombot.');return;}
+    var files=[],labels=[];for(var i=1;i<=4;i++){var f=el('sbw-f'+i).files[0];if(f){if(!/\.pdf$/i.test(f.name)){fail('Csak PDF tölthető fel.');return;}if(f.size>MAXF){fail('Egy fájl túl nagy (max. 5 MB).');return;}files.push(f);labels.push(val('sbw-l'+i));}}
+    try{localStorage.setItem(KEY,d.b);}catch(x){}
+    el('sbw-err').style.display='none';busy(true,lm);
+    Promise.all(files.map(up1)).then(function(ids){ids.forEach(function(id,k){d['a'+(k+1)]=id;d['l'+(k+1)]=labels[k];});d.mode=lm?'link':'send';d.base=BASE;
+      return post(HOOK,d);}).then(function(o){busy(false);if(o.j&&o.j.ok&&o.j.link){var out=el('sbw-out');out.className='sbw-out'+(lm?' lm':'');el('sbw-h').textContent=lm?'🔗 Link (semmi nem ment ki)':'✅ Elküldve';el('sbw-link').value=o.j.link;el('sbw-open').href=o.j.link;el('sbw-who').textContent='Ügyfél: '+d.n+' · '+d.kt+' · '+files.length+' dokumentum';out.style.display='block';}else{fail(o.j.fehler==='daten'?'Hiányzó adat, vagy hibás e-mail / telefonszám.':'A küldés nem sikerült.');}})
+      .catch(function(e){busy(false);fail(typeof e==='string'?e:'A küldés nem sikerült.');});
+  }
+  function init(){var f=el('sbw-form');if(!f||f.getAttribute('data-ok'))return;f.setAttribute('data-ok','1');
+    var box=document.querySelector('.sbw-docs'),h='';for(var i=1;i<=4;i++){h+='<div class="sbw-up" style="margin-bottom:10px"><label for="sbw-f'+i+'">'+(i===1?'Aláírt szerződés (PDF)':'További dokumentum '+i+' (nem kötelező)')+'</label><input type="file" id="sbw-f'+i+'" accept="application/pdf,.pdf"><input type="text" id="sbw-l'+i+'" placeholder="Gomb felirata (pl. '+(i===1?'Autóbiztosítás szerződés':'Védnöki levél')+')" style="margin-top:8px"></div>';}box.innerHTML=h;
+    try{var s=localStorage.getItem(KEY);if(s)el('sbw-b').value=s;}catch(x){}
+    el('sbw-kt').addEventListener('change',function(){el('sbw-ktx-w').hidden=this.value!=='x';el('sbw-v').checked=this.value==='Autóbiztosítás'&&el('sbw-v').checked;});
+    f.addEventListener('submit',function(e){e.preventDefault();run(false);});el('sbw-lm').addEventListener('click',function(){run(true);});
+    el('sbw-copy').addEventListener('click',function(){var l=el('sbw-link'),b=this;l.select();if(navigator.clipboard)navigator.clipboard.writeText(l.value).then(function(){b.textContent='✓ Másolva';});});}
+  if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init);}else{init();}
+})();
+</script>
