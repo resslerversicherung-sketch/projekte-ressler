@@ -1,0 +1,36 @@
+<style>
+#nbk{display:none;border-color:#BFD6FA!important;max-width:760px}
+#nbk.on{display:block}
+#nbk h3{color:#1E5FC8!important}
+#nbk .seg label:has(input:checked){border-color:#2D7FF9!important;background:#E8F1FF!important;color:#1E5FC8!important}
+#nbk label.f:has(#nbk_b){display:none!important}
+#nbk_both{display:none;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:#FFF8E6;font-size:13.5px;color:#5b4a00}
+</style>
+<script>
+(function(){
+function $(i){return document.getElementById(i);}
+function init(){
+ var nb=$('nbk'),f=$('sbw-form');if(!nb||!f){return setTimeout(init,300);}
+ var v=$('sbw-v'),kt=$('sbw-kt');
+ if(!$('sbw-rs')&&v){var w=v.closest('.sbw-full'),d=document.createElement('div');d.className='sbw-full';d.innerHTML='<label class="sbw-ck"><input type="checkbox" id="sbw-rs">⚖️ Jogvédelem (Rechtsschutz) is kötve – Kundenkarte</label>';w.parentNode.insertBefore(d,w.nextSibling);}
+ var rs=$('sbw-rs');
+ if(!$('sbw-krn')){var a=rs.closest('.sbw-full'),z=document.createElement('div');z.className='sbw-full';z.innerHTML='<div id="sbw-krw" style="display:none;margin-top:8px"><label for="sbw-krn">⚖️ Rechtsschutz Vers.-Nr. (für die Karte)</label><input id="sbw-krn" autocomplete="off"></div><div id="sbw-ksw" style="display:none;margin-top:8px"><label for="sbw-ksn">🚗 Schutzbrief Vers.-Nr. (für die Karte)</label><input id="sbw-ksn" autocomplete="off"></div>';a.parentNode.insertBefore(z,a.nextSibling);}
+ var krn=$('sbw-krn'),ksn=$('sbw-ksn');
+ var hint=document.createElement('div');hint.id='nbk_both';hint.textContent='Rechtsschutz UND Schutzbrief: bitte beide Karten nacheinander senden (Typ umschalten, Nr. ändern).';var h3=nb.querySelector('p.k');h3.parentNode.insertBefore(hint,h3.nextSibling);
+ var map=[['sbw-n','nbk_n'],['sbw-t','nbk_t'],['sbw-e','nbk_m'],['sbw-b','nbk_b']],hand={};
+ function upd(){
+  var R=(kt&&kt.value==='Jogvédelem')||(rs&&rs.checked),S=v&&v.checked;
+  nb.classList.toggle('on',!!(R||S));$('sbw-krw').style.display=R?'block':'none';$('sbw-ksw').style.display=S?'block':'none';if(!R)krn.value='';if(!S)ksn.value='';
+  var t=R&&!S?'rs':(S&&!R?'sb':null);
+  if(t){var r=nb.querySelector('input[name="nbk_typ"][value="'+t+'"]');if(r&&!r.checked){r.checked=true;r.dispatchEvent(new Event('change',{bubbles:true}));}}
+  var ct=nb.querySelector('input[name="nbk_typ"]:checked'),nr=$('nbk_nr'),want=ct&&ct.value==='sb'?ksn.value:krn.value;if(nr&&!hand.nbk_nr&&nr.value!==want){nr.value=want;nr.dispatchEvent(new Event('input',{bubbles:true}));}hint.style.display=(R&&S)?'block':'none';
+ }
+document.querySelectorAll('input[name="nbk_typ"]').forEach(function(r){r.addEventListener('change',function(e){if(e.isTrusted)upd();});});
+ map.concat([['x','nbk_nr']]).forEach(function(m){var d=$(m[1]);if(d)d.addEventListener('input',function(e){if(e.isTrusted)hand[m[1]]=1;});});
+ function sync(){map.forEach(function(m){var s=$(m[0]),d=$(m[1]);if(!s||!d||hand[m[1]])return;var val=s.value||'';if(m[0]==='sbw-b'&&val==='Más ügynök')val='';if(d.value!==val){d.value=val;d.dispatchEvent(new Event('input',{bubbles:true}));}});}
+ f.addEventListener('input',function(){sync();upd();});f.addEventListener('change',function(){sync();upd();});
+ sync();upd();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
