@@ -1,0 +1,59 @@
+<style>
+.mp-kk .kk-i{margin-top:12px}.mp-kk .kk-i img{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 6px 18px rgba(20,20,40,.12)}
+.mp .mp-b.kk-b{background:#2D7FF9;color:#fff !important}.mp-kk .kk-h{font-size:12.5px !important;color:#888 !important;margin:10px 0 0 !important;text-align:center}
+</style>
+<div class="mp-c mp-kk" id="mp-kk" hidden><h2>🪪 A kártyáid</h2><p>Mentsd el a telefonodra – baj esetén minden fontos szám kéznél van.</p><div class="kk-l"></div><p class="kk-h">iPhone: nyomd hosszan a kártyát → „Mentés a Fotókba”.</p></div>
+<script>
+(function(){
+var q=new URLSearchParams(location.search);
+function dec(v){for(var i=0;i<3&&/%[0-9a-f]{2}/i.test(v);i++){try{v=decodeURIComponent(v);}catch(e){break;}}return v;}
+function par(k){return dec(q.get(k)||'').replace(/\s+/g,' ').trim().slice(0,40);}
+var n=par('kn'),kr=par('kr'),ks=par('ks');
+var box=document.getElementById('mp-kk');if(!box||(!kr&&!ks))return;
+var c=document.createElement('canvas');c.width=2024;c.height=1276;var x=c.getContext('2d');
+var RED='#BF0A26', F='Arial, Helvetica, sans-serif';
+var logo=new Image();logo.crossOrigin='anonymous';logo.src='/wp-content/uploads/2026/12/ergo-logo-rot-kundenkarte.png';
+function rr(px,py,w,h,r){x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath();}
+function fit(t,size,bold,maxw,font){var s=size;do{x.font=(bold?'bold ':'')+s+'px '+(font||F);s-=2;}while(x.measureText(t).width>maxw&&s>20);return x.font;}
+function lines(t,maxw){var w=t.split(' '),out=[],l='';w.forEach(function(p){var tt=l?l+' '+p:p;if(x.measureText(tt).width>maxw&&l){out.push(l);l=p;}else l=tt;});if(l)out.push(l);return out;}
+function draw(sb,n,nr){
+ var W=2024,H=1276,L=140,R=1904;
+ x.clearRect(0,0,W,H); x.save(); rr(0,0,W,H,88); x.clip();
+ x.fillStyle='#fff'; x.fillRect(0,0,W,H); x.fillStyle=RED; x.fillRect(0,0,44,H);
+ if(logo.complete&&logo.naturalWidth){var lh=128,lw=logo.naturalWidth*lh/logo.naturalHeight;x.drawImage(logo,L,104,lw,lh);}
+ x.textAlign='right'; x.fillStyle=RED; x.font='bold 44px '+F; x.fillText(sb?'Autós segélyszolgálat':'Jogvédelmi biztosítás',R,146);
+ x.fillStyle='#6e6e73'; x.font='34px '+F; x.fillText(sb?'ERGO Schutzbrief':'Rechtsschutzversicherung',R,196);
+ x.textAlign='left';
+ var y=sb?332:368;
+ x.fillStyle='#8e8e93'; x.font='bold 32px '+F; x.fillText('BIZTOSÍTOTT · VERSICHERUNGSNEHMER',L,y);
+ x.fillStyle='#1d1d1f'; fit(n,68,true,R-L); x.fillText(n,L,y+78);
+ x.fillStyle='#8e8e93'; x.font='bold 32px '+F; x.fillText('KÖTVÉNYSZÁM · VERSICHERUNGSSCHEIN-NR.',L,y+162);
+ x.fillStyle='#1d1d1f'; fit(nr,60,true,R-L,'"Courier New", monospace'); x.fillText(nr,L,y+234);
+ var bh=sb?250:264, by=(sb?H-292:H-192)-bh;
+ x.fillStyle=RED; rr(L,by,R-L,bh,52); x.fill();
+ function blk(px,t,num,sub){x.fillStyle='rgba(255,255,255,.85)';x.font='bold 34px '+F;x.fillText(t,px,by+70);x.fillStyle='#fff';x.font='800 72px '+F;x.fillText(num,px,by+152);x.fillStyle='rgba(255,255,255,.92)';x.font='32px '+F;x.fillText(sub,px,by+204);}
+ if(sb){blk(L+56,'BELFÖLDÖN · DEUTSCHLAND','0800 327 327 327','ingyenes · kostenlos');blk(L+56+(R-L)/2,'KÜLFÖLDÖN · AUSLAND','+49 89 62752500','hívás külföldről · Anruf aus dem Ausland');}
+ else {blk(L+56,'MAGYAR ÜGYVÉD','+49 911 860904','Dr. Korom Balázs');blk(L+56+(R-L)/2,'NÉMET ÜGYVÉDEK · ANWÄLTE','0800 374 6555','német nyelven · auf Deutsch');}
+ if(sb){
+  var wy=by+bh+66; x.font='40px '+F; x.fillText('⚠️',L,wy);
+  var t1=[['Figyelem: ','a szolgáltatást csak akkor fizetik, ha az autómentést az ERGO központja szervezte.'],['Achtung: ','Schutzbrief-Leistungen werden nur bezahlt, wenn das Abschleppen über die ERGO-Zentrale gesteuert wurde.']];
+  var tx=L+60, mw=R-tx; t1.forEach(function(p){x.font='bold 29px '+F;var bw=x.measureText(p[0]).width;x.fillStyle=RED;x.fillText(p[0],tx,wy);x.font='29px '+F;x.fillStyle='#1d1d1f';var ls=lines(p[1],mw-bw);x.fillText(ls[0],tx+bw,wy);wy+=38;for(var i=1;i<ls.length;i++){x.fillText(ls[i],tx,wy);wy+=38;}});
+ }
+ x.font='36px '+F; x.fillStyle='#6e6e73'; var fy=H-60; x.fillText('Ügyfélszolgálat: ',L,fy); var fw=x.measureText('Ügyfélszolgálat: ').width; x.font='bold 36px '+F; x.fillStyle='#1d1d1f'; x.fillText('Német Biztosítás · 08122 2285225',L+fw,fy);
+ x.textAlign='right'; x.font='36px '+F; x.fillStyle='#6e6e73'; x.fillText('nemetorszagibiztositas.hu',R,fy); x.textAlign='left';
+ x.restore();
+}
+
+function build(){
+ var L=box.querySelector('.kk-l');L.innerHTML='';
+ [[kr,false,'⚖️ Jogvédelmi kártya','ERGO-Rechtsschutz-Karte'],[ks,true,'🚗 Autós segélykártya (Schutzbrief)','ERGO-Schutzbrief-Karte']].forEach(function(k){
+  if(!k[0])return;draw(k[1],n||'Név',k[0]);var u;try{u=c.toDataURL('image/png');}catch(e){return;}
+  var d=document.createElement('div');d.className='kk-i';
+  d.innerHTML='<img alt=""><a class="mp-b kk-b" download>⬇️ '+k[2]+' letöltése</a>';
+  d.querySelector('img').src=u;var a=d.querySelector('a');a.href=u;a.setAttribute('download',k[3]+'.png');L.appendChild(d);
+ });
+ box.hidden=false;
+}
+if(logo.complete&&logo.naturalWidth)build();else{logo.onload=build;logo.onerror=build;}
+})();
+</script>
